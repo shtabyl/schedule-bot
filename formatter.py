@@ -80,7 +80,4 @@ def format_week(
         lines.append("")
         lines.append("На этой неделе занятий нет.")
 
-    lines.append("")
-    lines.append("—")
-    lines.append("Ансамбль «Невская Акварель»")
     return "\n".join(lines)
