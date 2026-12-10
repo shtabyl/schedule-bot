@@ -87,7 +87,11 @@ async def daily_job(bot: Bot) -> None:
             return
         changed_ids = formatter.diff_ids(prev["events"], events)
         header = "⚠️ В расписании есть изменения!" if changed_ids else None
-
+    
+    if always_push and not events:
+        log.info("Sunday push skipped: next week %s is empty", week_start)
+        return
+    
     text = formatter.format_week(week_start, events, changed_ids, header)
 
     subscribers = storage.active_subscribers()
