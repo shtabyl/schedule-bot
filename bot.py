@@ -148,7 +148,7 @@ def _register_handlers(bot: Bot) -> None:
 async def main() -> None:
     storage.init()
 
-    bot = Bot(token=config.VK_TOKEN, group_id=config.VK_GROUP_ID)
+    bot = Bot(token=config.VK_TOKEN)
     log.info("VK group_id = %s", config.VK_GROUP_ID)
 
     _register_handlers(bot)
