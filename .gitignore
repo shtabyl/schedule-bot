@@ -11,6 +11,18 @@
 *.sln.docstates
 *.env
 
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
