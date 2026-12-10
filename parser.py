@@ -32,7 +32,8 @@ def _post_get_events(start: date, end: date) -> list[dict]:
             log.debug("Session warmed up, cookies=%s", dict(client.cookies))
         except Exception:
             log.warning("Session warm-up failed, continuing", exc_info=True)
-
+        
+        log.info("POST payload: %s", payload)
         r = client.post(ACTION_URL, data=payload)
         r.raise_for_status()
         data = r.json()
