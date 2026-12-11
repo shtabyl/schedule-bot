@@ -73,8 +73,8 @@ def format_week(
             t_start = e["start"][11:16]
             t_end = e["end"][11:16] if e["end"] else ""
             time_str = f"{t_start}–{t_end}" if t_end else t_start
-            mark = " ⚠️" if e["id"] in changed_ids else ""
-            lines.append(f"{time_str} — {e['title']}{mark}")
+            mark = "⚠️ " if e["id"] in changed_ids else ""
+            lines.append(f"{mark}{time_str} — {e['title']}")
 
     if not any_events:
         lines.append("")
