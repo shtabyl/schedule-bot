@@ -63,6 +63,15 @@ async def _send_text(bot: Bot, peer_id: int, text: str) -> None:
 
 async def daily_job(bot: Bot) -> None:
     now = datetime.now(TZ)
+
+    # Летний тихий режим (1 июня – 1 сентября включительно)
+    if (now.month, now.day) >= config.SILENT_MODE_START and (now.month, now.day) <= config.SILENT_MODE_END:
+        log.info(
+            "Summer silent mode active (%s) — skipping daily run",
+            now.date(),
+        )
+        return
+    
     is_sunday = now.weekday() == 6
 
     if is_sunday:
