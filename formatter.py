@@ -58,7 +58,7 @@ def format_week(
         lines.append(header)
         lines.append("")
 
-    lines.append(f"📅 Расписание на неделю {_fmt_date_range(week_start, week_end)}")
+    lines.append(f"📅 Репетиции {_fmt_date_range(week_start, week_end)}")
 
     any_events = False
     for i in range(7):
@@ -78,6 +78,6 @@ def format_week(
 
     if not any_events:
         lines.append("")
-        lines.append("На этой неделе занятий нет.")
+        lines.append("На этой неделе репетиции не запланированы или еще не внесены в расписание.")
 
     return "\n".join(lines)
