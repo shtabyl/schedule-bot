@@ -149,7 +149,7 @@ def _register_handlers(bot: Bot) -> None:
         events = parser.fetch_week(week_start)
         text_msg = formatter.format_week(
             week_start, events,
-            header="✅ Вы подписаны на ежедневную рассылку расписания.",
+            header="✅ Вы подписаны на ежедневную рассылку расписания репетиций.",
         )
         await message.answer(text_msg)
 
@@ -167,9 +167,10 @@ async def main() -> None:
     _register_handlers(bot)
 
     scheduler = AsyncIOScheduler(timezone=TZ)
+    scheduler.add_job(daily_job, "cron", hour=13, minute=0, args=(bot,))
     scheduler.add_job(daily_job, "cron", hour=20, minute=0, args=(bot,))
     scheduler.start()
-    log.info("Scheduler started — daily check at 20:00 MSK")
+    log.info("Scheduler started — daily check at 13:00 MSK and 20:00 MSK")
 
     try:
         await bot.run_polling()
