@@ -7,7 +7,6 @@ import random
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from vkbottle.bot import Bot, Message
 from vkbottle.exception_factory import VKAPIError
@@ -64,43 +63,37 @@ async def _send_text(bot: Bot, peer_id: int, text: str) -> None:
 async def daily_job(bot: Bot) -> None:
     now = datetime.now(TZ)
 
-    # Летний тихий режим (1 июня – 1 сентября включительно)
     if (now.month, now.day) >= config.SILENT_MODE_START and (now.month, now.day) <= config.SILENT_MODE_END:
-        log.info(
-            "Summer silent mode active (%s) — skipping daily run",
-            now.date(),
-        )
+        log.info("Summer silent mode active (%s) — skipping daily run", now.date())
         return
-    
+
     is_sunday = now.weekday() == 6
 
     if is_sunday:
         week_start = _next_monday(now.date())
-        always_push = True
     else:
         week_start = _current_monday(now.date())
-        always_push = False
 
-    log.info("Daily run: target week %s (always_push=%s)", week_start, always_push)
+    log.info("Daily run: target week %s", week_start)
 
     events = parser.fetch_week(week_start)
     new_hash = _hash(events)
     prev = storage.get_pushed(week_start.isoformat())
 
+    # On Sunday we push next week's schedule even if it is unchanged,
+    # but only the first time we see it (so 20:00 doesn't duplicate 13:00).
+    always_push = is_sunday and prev is None
+
     if prev is None:
         changed_ids: set[int] = set()
-        header = None  # first baseline — no ⚠️
+        header = None
     else:
         if not always_push and prev["hash"] == new_hash:
             log.info("No changes for week %s — silent", week_start)
             return
         changed_ids = formatter.diff_ids(prev["events"], events)
         header = "⚠️ В расписании есть изменения!" if changed_ids else None
-    
-    if always_push and not events:
-        log.info("Sunday push skipped: next week %s is empty", week_start)
-        return
-    
+
     text = formatter.format_week(week_start, events, changed_ids, header)
 
     subscribers = storage.active_subscribers()
@@ -109,9 +102,6 @@ async def daily_job(bot: Bot) -> None:
         log.info("DRY_RUN=1 — message NOT sent. Preview:\n%s", text)
         return
 
-    log.info("Broadcasting week %s to %d subscribers", week_start, len(subscribers))
-
-    subscribers = storage.active_subscribers()
     log.info("Broadcasting week %s to %d subscribers", week_start, len(subscribers))
     for pid in subscribers:
         await _send_text(bot, pid, text)
