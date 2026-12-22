@@ -92,7 +92,8 @@ async def daily_job(bot: Bot) -> None:
             log.info("No changes for week %s — silent", week_start)
             return
         changed_ids = formatter.diff_ids(prev["events"], events)
-        header = "⚠️ В расписании есть изменения!" if changed_ids else None
+        # header = "⚠️ В расписании есть изменения!" if changed_ids else None
+        header = None
 
     text = formatter.format_week(week_start, events, changed_ids, header)
 
